@@ -1,0 +1,115 @@
+<joblist>
+  <job>
+  <context>
+  <options preserveOrder='true'>
+    <option enforcedvalues='true' name='EnvironmentFrom' required='true' valuesUrl='file://${rundeck.basedir}/projects/${job.project}/DynamicOptions/PeoplesoftEnvironments/EnvironmentFrom'>
+    <description>Name of the source environment.</description>
+    <label>Source environment</label>
+    </option>
+    <option enforcedvalues='true' name='EnvironmentTo' required='true' valuesUrl='file://${rundeck.basedir}/projects/${job.project}/DynamicOptions/PeoplesoftEnvironments/${option.EnvironmentFrom.value}'>
+    <description>Name of the database where the script will run.</description>
+    <label>Where to run</label>
+    </option>
+    <option enforcedvalues='true' name='DBTag' required='true' value='devdb2' valuesUrl='file://${rundeck.basedir}/projects/${job.project}/DynamicOptions/PeoplesoftEnvironments/${option.EnvironmentTo.value}_dbserver'>
+    <description>Development database server identification tag</description>
+    <label>Development database server identification tag</label>
+    </option>
+    <option enforcedvalues='true' name='DBVersion' required='true' valuesUrl='file://${rundeck.basedir}/projects/${job.project}/DynamicOptions/PeoplesoftEnvironments/${option.DBTag.value}_${option.EnvironmentTo.value}_dbversion'>
+    <description>Versão do banco de dados</description>
+    <label>DB version</label>
+    </option>
+    <option enforcedvalues='true' name='DBImpdbAccount' required='true' value='DTI1145159' values='DTI1145159' valuesListDelimiter=','>
+    <description>Data Pump Import utility account</description>
+    <label>Data Pump Import utility account</label>
+    </option>
+    <option name='DBImportAccountPass' required='true' secure='true' storagePath='keys/projects/Peoplesoft/DB/DTI1145159.password' valueExposed='true'>
+    <description>Data Pump Import utility account password</description>
+    <label>Data Pump Import utility account password</label>
+    </option>
+  </options>
+  </context>
+  <defaultTab>output</defaultTab>
+  <description><![CDATA[Import dump.
+
+## PREREQUISITES:
+* DBDeleteDumpAtDev must be executed before in order to clear old dump files
+* DBDumpMove must be executed before in order to move new dump files
+
+## INSTRUCTIONS:
+
+https://stackoverflow.com/questions/428109/extract-substring-in-bash
+***********************************************
+**CREATED AT:** 21/02/2019  
+**AUTHOR:**   Renê Mendes  
+**CHANGES:**  
+* 16/08/2019 - remove dump files after import
+* 16/10/2019 - Revisado para o novo RAC
+* 17/10/2019 - Including EXCLUDE=STATISTICS (note "Data pump Import Job Is Hanging On STATISTICS/MARKER (Doc ID 2135702.1)")
+* 23/10/2019 - Including EXCLUDE=TABLE
+* 14/09/2020 - Including ENCRYPTION_PASSWORD
+***********************************************]]></description>
+  <dispatch>
+  <excludePrecedence>true</excludePrecedence>
+  <keepgoing>false</keepgoing>
+  <rankOrder>ascending</rankOrder>
+  <successOnEmptyNodeFilter>false</successOnEmptyNodeFilter>
+  <threadcount>1</threadcount>
+  </dispatch>
+  <executionEnabled>true</executionEnabled>
+  <group>PSClone</group>
+  <id>f73d2e3e-e899-4ccc-9739-46694b342341</id>
+  <loglevel>INFO</loglevel>
+  <multipleExecutions>true</multipleExecutions>
+  <name>DBImportDump</name>
+  <nodeFilterEditable>false</nodeFilterEditable>
+  <nodefilters>
+  <filter>tags: ${option.DBTag}</filter>
+  </nodefilters>
+  <nodesSelectedByDefault>true</nodesSelectedByDefault>
+  <plugins />
+  <scheduleEnabled>true</scheduleEnabled>
+  <sequence keepgoing='false' strategy='node-first'>
+  <command>
+    <script><![CDATA[#!/bin/bash
+echo "[DBImportDump - SCRIPT START]"
+echo "Node tag: " @option.DBTag@
+echo "Database name: " @option.EnvironmentTo@
+echo "DB version: " @option.DBVersion@
+
+export TMP=/tmp
+export TMPDIR=$TMP
+export ORACLE_BASE=/u01/app/oracle
+export ORACLE_HOME=$ORACLE_BASE/product/@option.DBVersion@/db_1
+export PATH=$PATH:$HOME/.local/bin:$HOME/bin
+export PATH=$ORACLE_HOME/bin:$PATH
+export LD_LIBRARY_PATH=$ORACLE_HOME/lib:/lib:/usr/lib
+export CLASSPATH=$ORACLE_HOME/JRE:$ORACLE_HOME/jlib:$ORACLE_HOME/rdbms/jlib
+export ORACLE_SID=@option.EnvironmentTo@
+
+#filename=$(ls /orabackup/bkpixf/@option.EnvironmentTo@ | awk '/.-01.dmp/{print}' | awk -F - '{print $1}')
+filename=$(ls /orabackup/bkpixf/@option.EnvironmentTo@ | awk '/.-01.dmp/{print}' | awk '{print substr($1,1,27)}')
+
+
+echo "Filename: " $filename
+
+if [ @option.EnvironmentFrom@ == "HC92MPRD" ]; then
+
+	echo "HC92MPRD"
+	
+  impdp @option.DBImpdbAccount@/@option.DBImportAccountPass@ DIRECTORY=ORABACKUP DUMPFILE=$filename-%U.dmp EXCLUDE=STATISTICS METRICS=YES SCHEMAS=SYSADM PARALLEL=8 EXCLUDE=INDEX:\"IN \(\'PS_GP_RSLT_ACUM\',\'IN04_GP_RSLT_ACUM\',\'PS_GP_GL_DIST_PIN\',\'IN03_GP_RSLT_ACUM\',\'IN02_GP_RSLT_ACUM\',\'IN05_GP_RSLT_ACUM\'\)\" EXCLUDE=TABLE:\"IN \(\'PSIBLOGIBINFO\',\'PS_HRS_ATTACHMENTS\'\)\"
+  
+else
+
+	echo "FS91MPRD"
+	
+  impdp @option.DBImpdbAccount@/@option.DBImportAccountPass@ DIRECTORY=ORABACKUP DUMPFILE=$filename-%U.dmp EXCLUDE=STATISTICS METRICS=YES SCHEMAS=SYSADM PARALLEL=8 EXCLUDE=TABLE:\"IN \(\'PSIBLOGIBINFO\',\'PS_PV_ATT_DB_SRV\',\'PS_PYMNT_VCHR_XREF_AUDIT\',\'PS_KK_ACTIVITY_LOG_2012_2016\',\'PS_KK_TRANS_LOG_2012_2016\'\)\"  
+  
+fi
+
+echo "[DBImportDump - SCRIPT END]"]]></script>
+    <scriptargs />
+  </command>
+  </sequence>
+  <uuid>f73d2e3e-e899-4ccc-9739-46694b342341</uuid>
+  </job>
+</joblist>

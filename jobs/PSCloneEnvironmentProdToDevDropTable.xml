@@ -1,0 +1,218 @@
+<joblist>
+  <job>
+    <context>
+      <options preserveOrder='true'>
+        <option enforcedvalues='true' name='EnvironmentFrom' required='true' valuesUrl='file://${rundeck.basedir}/projects/${job.project}/DynamicOptions/PeoplesoftEnvironments/EnvironmentFrom'>
+          <description>Name of the source environment. Used to delete old dumps.</description>
+          <label>Source environment</label>
+        </option>
+        <option enforcedvalues='true' name='EnvironmentTo' required='true' valuesUrl='file://${rundeck.basedir}/projects/${job.project}/DynamicOptions/PeoplesoftEnvironments/${option.EnvironmentFrom.value}'>
+          <description>Name of the destination environment. Used to identify the folder from which the files will be deleted.</description>
+          <label>Destination environment</label>
+        </option>
+        <option enforcedvalues='true' name='DBCopyOption' required='true' value='N' values='N,Y' valuesListDelimiter=','>
+          <description>Copy database or not.</description>
+          <label>Copy database or not</label>
+        </option>
+        <option enforcedvalues='true' name='DBTag' required='true' valuesUrl='file://${rundeck.basedir}/projects/${job.project}/DynamicOptions/PeoplesoftEnvironments/${option.EnvironmentTo.value}_dbserver'>
+          <description>Development database server identification tag</description>
+          <label>Development database server identification tag</label>
+        </option>
+        <option enforcedvalues='true' name='DBDevelopmentServerName' required='true' valuesUrl='file://${rundeck.basedir}/projects/${job.project}/DynamicOptions/PeoplesoftEnvironments/${option.DBTag.value}'>
+          <description>Development database server name</description>
+          <label>Development database server name</label>
+        </option>
+        <option enforcedvalues='true' name='DBImpdbAccount' required='true' value='DTI1145159' values='DTI1145159' valuesListDelimiter=','>
+          <description>Data Pump Import utility account</description>
+          <label>Data Pump Import utility account</label>
+        </option>
+        <option enforcedvalues='true' name='DBVersion' required='true' valuesUrl='file://${rundeck.basedir}/projects/${job.project}/DynamicOptions/PeoplesoftEnvironments/${option.DBTag.value}_${option.EnvironmentTo.value}_dbversion'>
+          <description>Database version</description>
+          <label>DB version</label>
+        </option>
+        <option enforcedvalues='true' name='prodHttpPort' required='true' valuesUrl='file://${rundeck.basedir}/projects/${job.project}/DynamicOptions/PeoplesoftEnvironments/${option.EnvironmentFrom.value}_${option.name}'>
+          <description>Production HTTP address and port</description>
+          <label>Production HTTP address and port</label>
+        </option>
+        <option enforcedvalues='true' name='prodHttpAddress' required='true' valuesUrl='file://${rundeck.basedir}/projects/${job.project}/DynamicOptions/PeoplesoftEnvironments/${option.EnvironmentFrom.value}_${option.name}'>
+          <description>Production HTTP address</description>
+          <label>Production HTTP address</label>
+        </option>
+        <option enforcedvalues='true' name='devHttpAddressPort' required='true' valuesUrl='file://${rundeck.basedir}/projects/${job.project}/DynamicOptions/PeoplesoftEnvironments/${option.EnvironmentTo.value}_${option.name}'>
+          <description>Development HTTP address and port</description>
+          <label>Development HTTP address and port</label>
+        </option>
+        <option enforcedvalues='true' name='DBAppServer' required='true' valuesUrl='file://${rundeck.basedir}/projects/${job.project}/DynamicOptions/PeoplesoftEnvironments/${option.EnvironmentTo.value}_appserver'>
+          <description>Application Server</description>
+          <label>Application Server</label>
+        </option>
+        <option enforcedvalues='true' name='DBClientVersion' required='true' valuesUrl='file://${rundeck.basedir}/projects/${job.project}/DynamicOptions/PeoplesoftEnvironments/${option.DBAppServer.value}_dbclientversion'>
+          <description>Database client version</description>
+          <label>Database client version</label>
+        </option>
+        <option enforcedvalues='true' name='devHttpAddress' required='true' valuesUrl='file://${rundeck.basedir}/projects/${job.project}/DynamicOptions/PeoplesoftEnvironments/${option.EnvironmentTo.value}_${option.name}'>
+          <description>Development HTTP address</description>
+          <label>Development HTTP address</label>
+        </option>
+        <option enforcedvalues='true' name='devHttpPort' required='true' value='8370' valuesUrl='file://${rundeck.basedir}/projects/${job.project}/DynamicOptions/PeoplesoftEnvironments/${option.EnvironmentTo.value}_${option.name}'>
+          <description>Development HTTP port</description>
+          <label>Development HTTP port</label>
+        </option>
+        <option enforcedvalues='true' name='devJSLPort' required='true' valuesUrl='file://${rundeck.basedir}/projects/${job.project}/DynamicOptions/PeoplesoftEnvironments/${option.EnvironmentTo.value}_${option.name}'>
+          <description>Development JSL port</description>
+          <label>Development JSL port</label>
+        </option>
+        <option enforcedvalues='true' name='siteName' required='true' valuesUrl='file://${rundeck.basedir}/projects/${job.project}/DynamicOptions/PeoplesoftEnvironments/${option.EnvironmentTo.value}_${option.name}'>
+          <description>Site name</description>
+          <label>Site name</label>
+        </option>
+        <option enforcedvalues='true' name='tuxedoPath' required='true' valuesUrl='file://${rundeck.basedir}/projects/${job.project}/DynamicOptions/PeoplesoftEnvironments/${option.EnvironmentTo.value}_${option.name}'>
+          <description>Path to Tuxedo</description>
+          <label>Tuxedo path</label>
+        </option>
+        <option enforcedvalues='true' name='AfterCloneSQLFileName' required='true' valuesUrl='file://${rundeck.basedir}/projects/${job.project}/DynamicOptions/PeoplesoftEnvironments/${option.EnvironmentTo.value}_${option.name}'>
+          <label>After clone SQL file name</label>
+        </option>
+        <option name='DBImportAccountPass' required='true' secure='true' storagePath='keys/projects/Peoplesoft/DB/DTI1145159.password' valueExposed='true'>
+          <description>Data Pump Import utility account password.</description>
+          <hidden>true</hidden>
+          <label>Data Pump Import utility account password</label>
+        </option>
+        <option name='dbPassword' required='true' secure='true' storagePath='keys/projects/Peoplesoft/DB/sys.password' valueExposed='true'>
+          <description>DB password. Got from Key Storage.</description>
+          <hidden>true</hidden>
+          <label>DB password</label>
+        </option>
+        <option name='AppHC91MPRDPSEMPassword' required='true' secure='true' storagePath='keys/projects/Peoplesoft/APP/HC91MPRD_PSEM' valueExposed='true'>
+          <description>HCM PSEM Password</description>
+          <hidden>true</hidden>
+          <label>HCM PSEM Password</label>
+        </option>
+        <option name='FS91MPRDPSEMPassword' required='true' secure='true' storagePath='keys/projects/Peoplesoft/APP/FS91MPRDPSEMPassword' valueExposed='true'>
+          <description>FSCM PSEM password</description>
+          <hidden>true</hidden>
+          <label>FSCM PSEM password</label>
+        </option>
+        <option enforcedvalues='true' name='MaskOption' required='true' value='Y' values='N,Y' valuesListDelimiter=','>
+          <description>Mask data or not.</description>
+          <label>Mask data or not.</label>
+        </option>
+      </options>
+    </context>
+    <defaultTab>output</defaultTab>
+    <description><![CDATA[Peoplesoft clone enviroment PROD > DEV/HOM, without database dropping.
+
+***********************************************
+**CREATED AT:** 13/02/2020  
+**AUTHOR:**     Renê Mendes  
+**CHANGES:**    13/02/2020 - Drop user instead of drop DB
+***********************************************]]></description>
+    <executionEnabled>true</executionEnabled>
+    <group>PSClone</group>
+    <id>9e003342-9709-444e-9faa-9646a876b7f1</id>
+    <loglevel>INFO</loglevel>
+    <multipleExecutions>true</multipleExecutions>
+    <name>PSCloneEnvironmentProdToDevDropTable</name>
+    <nodeFilterEditable>false</nodeFilterEditable>
+    <notification>
+      <onfailure>
+        <email attachLog='true' attachLogInFile='true' recipients='email@company.com' subject='RUNDECK - ${job.project} -${job.name} - Falha' />
+      </onfailure>
+      <onstart>
+        <email recipients='email@company.com' subject='RUNDECK - ${job.project} -${job.name} - Inicio' />
+      </onstart>
+      <onsuccess>
+        <email recipients='email@company.com' subject='RUNDECK - ${job.project} -${job.name} - Sucesso' />
+      </onsuccess>
+    </notification>
+    <notifyAvgDurationThreshold />
+    <plugins />
+    <scheduleEnabled>true</scheduleEnabled>
+    <sequence keepgoing='true' strategy='node-first'>
+      <command>
+        <description>Stops environment before dropping schema.</description>
+        <jobref group='PSClone' name='PSStopEnvironment'>
+          <importOptions>true</importOptions>
+          <useName>true</useName>
+        </jobref>
+      </command>
+      <command>
+        <description>Drops SYSADM schema</description>
+        <jobref group='PSClone' name='DBDropPSSchema'>
+          <importOptions>true</importOptions>
+          <useName>true</useName>
+        </jobref>
+      </command>
+      <command>
+        <description>Copy SQL instructions to DB server.</description>
+        <jobref group='PSClone' name='DBCopySQLPreCloneToServer'>
+          <importOptions>true</importOptions>
+          <useName>true</useName>
+        </jobref>
+      </command>
+      <command>
+        <description>Creates Peoplesoft schemas: PS, PEOPLE and SYSADM.</description>
+        <jobref group='PSClone' name='DBCreatePSSchemas'>
+          <importOptions>true</importOptions>
+          <useName>true</useName>
+        </jobref>
+      </command>
+      <command>
+        <description>Import dump.</description>
+        <jobref group='PSClone' name='DBImportDump'>
+          <importOptions>true</importOptions>
+          <useName>true</useName>
+        </jobref>
+      </command>
+      <command>
+        <description>Copy after clone scripts to DEV/HOM DB server.</description>
+        <jobref group='PSClone' name='DBCopySQLAfterCloneToServer'>
+          <importOptions>true</importOptions>
+          <useName>true</useName>
+        </jobref>
+      </command>
+      <command>
+        <description>Runs after clone scripts.</description>
+        <jobref group='PSClone' name='DBAfterCloneScripts'>
+          <importOptions>true</importOptions>
+          <useName>true</useName>
+        </jobref>
+      </command>
+      <command>
+        <jobref group='PSClone' name='DBCopyACMTemplateToServer'>
+          <importOptions>true</importOptions>
+          <useName>true</useName>
+        </jobref>
+      </command>
+      <command>
+        <description>Peoplesoft setup.</description>
+        <jobref group='PSClone' name='PSSetupScripts'>
+          <importOptions>true</importOptions>
+          <useName>true</useName>
+        </jobref>
+      </command>
+      <command>
+        <description>Masks personal data.</description>
+        <jobref group='PSClone' name='PSDataMasking'>
+          <importOptions>true</importOptions>
+          <useName>true</useName>
+        </jobref>
+      </command>
+      <command>
+        <description>Post clone scripts.</description>
+        <jobref group='PSClone' name='DBPostCloneActions'>
+          <importOptions>true</importOptions>
+          <useName>true</useName>
+        </jobref>
+      </command>
+      <command>
+        <description>Delete dump files which were used to import data.</description>
+        <jobref group='PSClone' name='DBDeleteDumpAtDev'>
+          <importOptions>true</importOptions>
+          <useName>true</useName>
+        </jobref>
+      </command>
+    </sequence>
+    <uuid>9e003342-9709-444e-9faa-9646a876b7f1</uuid>
+  </job>
+</joblist>

@@ -1,0 +1,172 @@
+<joblist>
+  <job>
+    <context>
+      <options preserveOrder='true'>
+        <option enforcedvalues='true' name='EnvironmentFrom' required='true' valuesUrl='file://${rundeck.basedir}/projects/${job.project}/DynamicOptions/PeoplesoftEnvironments/EnvironmentFrom'>
+          <description>Source database environment</description>
+          <label>Source database environment</label>
+        </option>
+        <option enforcedvalues='true' name='EnvironmentTo' required='true' valuesUrl='file://${rundeck.basedir}/projects/${job.project}/DynamicOptions/PeoplesoftEnvironments/${option.EnvironmentFrom.value}'>
+          <description>Name of the database where the script will run.</description>
+          <label>Where to run</label>
+        </option>
+        <option enforcedvalues='true' name='DBTag' required='true' valuesUrl='file://${rundeck.basedir}/projects/${job.project}/DynamicOptions/PeoplesoftEnvironments/${option.EnvironmentTo.value}_dbserver'>
+          <description>Development database server identification tag</description>
+          <label>Development database server identification tag</label>
+        </option>
+        <option enforcedvalues='true' name='DBVersion' required='true' valuesUrl='file://${rundeck.basedir}/projects/${job.project}/DynamicOptions/PeoplesoftEnvironments/${option.DBTag.value}_${option.EnvironmentTo.value}_dbversion'>
+          <description>DB version</description>
+          <label>DB version</label>
+        </option>
+        <option enforcedvalues='true' name='prodHttpPort' required='true' valuesUrl='file://${rundeck.basedir}/projects/${job.project}/DynamicOptions/PeoplesoftEnvironments/${option.EnvironmentFrom.value}_${option.name}'>
+          <description>Production HTTP address and port</description>
+          <label>Production HTTP address and port</label>
+        </option>
+        <option enforcedvalues='true' name='devHttpAddressPort' required='true' valuesUrl='file://${rundeck.basedir}/projects/${job.project}/DynamicOptions/PeoplesoftEnvironments/${option.EnvironmentTo.value}_${option.name}'>
+          <description>Development HTTP address and port</description>
+          <label>Development HTTP address and port</label>
+        </option>
+        <option enforcedvalues='true' name='DBAppServer' required='true' valuesUrl='file://${rundeck.basedir}/projects/${job.project}/DynamicOptions/PeoplesoftEnvironments/${option.EnvironmentTo.value}_appserver'>
+          <description>Application Server</description>
+          <label>Application Server</label>
+        </option>
+        <option name='DBImportAccountPass' required='true' secure='true' storagePath='keys/projects/Peoplesoft/DB/DBUSER.password' valueExposed='true'>
+          <description>Account password</description>
+          <hidden>true</hidden>
+          <label>Account password</label>
+        </option>
+        <option enforcedvalues='true' name='siteName' required='true' valuesUrl='file://${rundeck.basedir}/projects/${job.project}/DynamicOptions/PeoplesoftEnvironments/${option.EnvironmentTo.value}_${option.name}'>
+          <description>Site name</description>
+          <label>Site name</label>
+        </option>
+      </options>
+    </context>
+    <defaultTab>output</defaultTab>
+    <description><![CDATA[Runs after clone scripts.
+
+## PREREQUISITES:
+* DBImportDump
+* DBCopySQLAfterCloneToServer
+
+## INSTRUCTIONS:
+* It is necessary to copy the SQL scripts to Rundeck server before run this job.
+* SQL files be stored in folder `/u01/app/rundeck_files/projects/Peoplesoft/jobs/DBCopySQLAfterCloneToServer/`
+* It is necessary to run job DBCopySQLAfterCloneToServer before run this job.
+
+***********************************************
+**CREATED AT:** 21/02/2019  
+**AUTHOR:**     Renê Mendes  
+**CHANGES:**    
+* 16/10/2019 - Revisto para o novo RAC
+* 20/04/2022 - Tratamento dos nodes IB
+***********************************************]]></description>
+    <dispatch>
+      <excludePrecedence>true</excludePrecedence>
+      <keepgoing>false</keepgoing>
+      <rankOrder>ascending</rankOrder>
+      <successOnEmptyNodeFilter>false</successOnEmptyNodeFilter>
+      <threadcount>1</threadcount>
+    </dispatch>
+    <executionEnabled>true</executionEnabled>
+    <group>PSClone</group>
+    <id>977f4423-cbe9-4ddf-b807-d38cd7f5bc60</id>
+    <loglevel>INFO</loglevel>
+    <multipleExecutions>true</multipleExecutions>
+    <name>DBAfterCloneScripts</name>
+    <nodeFilterEditable>false</nodeFilterEditable>
+    <nodefilters>
+      <filter>tags: ${option.DBTag}</filter>
+    </nodefilters>
+    <nodesSelectedByDefault>true</nodesSelectedByDefault>
+    <plugins />
+    <scheduleEnabled>true</scheduleEnabled>
+    <sequence keepgoing='false' strategy='node-first'>
+      <command>
+        <script><![CDATA[#!/bin/bash
+echo "[DBAfterCloneScripts - SCRIPT START]"
+echo "Node tag: " @option.DBTag@
+echo "Where to run: " @option.EnvironmentTo@
+echo "DB version: " @option.DBVersion@
+
+export TMP=/tmp
+export TMPDIR=$TMP
+export ORACLE_BASE=/u01/app/oracle
+export ORACLE_HOME=$ORACLE_BASE/product/@option.DBVersion@/db_1
+export PATH=$PATH:$HOME/.local/bin:$HOME/bin
+export PATH=$ORACLE_HOME/bin:$PATH
+export LD_LIBRARY_PATH=$ORACLE_HOME/lib:/lib:/usr/lib
+export CLASSPATH=$ORACLE_HOME/JRE:$ORACLE_HOME/jlib:$ORACLE_HOME/rdbms/jlib
+export ORACLE_SID=@option.EnvironmentTo@
+
+env
+pwd
+
+#exclude database from /etc/oratab
+echo "Changing /etc/oratab file..."
+
+var="/$ORACLE_SID/d"
+sed $var /etc/oratab > ~/oratab
+cp ~/oratab /etc/oratab
+
+# replace variables
+echo "Replacing variables...."
+
+echo "<PROD_ENVIRONMENT>"
+var="s/<PROD_ENVIRONMENT>/@option.EnvironmentFrom@/g"
+sed -i -e $var ~/PEOPLESOFT.sql
+
+echo "<DEV_ENVIRONMENT>"
+var="s/<DEV_ENVIRONMENT>/@option.EnvironmentTo@/g"
+sed -i -e $var ~/PEOPLESOFT.sql
+
+echo "<PROD_HTTP_PORT>"
+var="s/<PROD_HTTP_PORT>/@option.prodHttpPort@/g"
+sed -i -e $var ~/PEOPLESOFT.sql
+
+echo "<DEV_HTTP_PORT>"
+var="s/<DEV_HTTP_PORT>/@option.devHttpAddressPort@/g"
+sed -i -e $var ~/PEOPLESOFT.sql
+
+echo "<DEV_SITE_NAME>"
+var="s/<DEV_SITE_NAME>/@option.siteName@/g"
+sed -i -e $var ~/PEOPLESOFT.sql
+
+echo "<DEV_DBAPPSERVER>"
+export SERVERNAME="$(echo @option.DBAppServer@ | tr '[A-Z]' '[a-z]')"
+echo $SERVERNAME
+var="s/<DEV_DBAPPSERVER>/$SERVERNAME/g"
+sed -i -e $var ~/PEOPLESOFT.sql
+
+# replace variables
+var="afterClone@option.EnvironmentTo@.sql"
+echo "Renaming file PEOPLESOFT.sql to $var"
+
+mv PEOPLESOFT.sql $var
+
+#executing script
+SQLScript="@$var"
+var="@$ORACLE_SID"
+
+echo "sqlplus DBUSER/@option.DBImportAccountPass@$var"
+
+#sqlplus / as sysdba << EOF
+sqlplus DBUSER/@option.DBImportAccountPass@$var  << EOF
+$SQLScript
+EXIT;
+EOF
+
+echo "[DBAfterCloneScripts - SCRIPT END]"]]></script>
+        <scriptargs />
+      </command>
+      <pluginConfig>
+        <LogFilter type='mask-passwords'>
+          <config>
+            <color>magenta</color>
+            <replacement>[SECURE]</replacement>
+          </config>
+        </LogFilter>
+      </pluginConfig>
+    </sequence>
+    <uuid>977f4423-cbe9-4ddf-b807-d38cd7f5bc60</uuid>
+  </job>
+</joblist>

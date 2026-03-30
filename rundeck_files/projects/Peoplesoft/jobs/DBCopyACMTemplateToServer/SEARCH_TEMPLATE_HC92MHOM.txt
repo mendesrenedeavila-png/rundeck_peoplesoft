@@ -1,0 +1,113 @@
+template_name=SEARCH_TEMPLATE
+
+#Tools_release=8.57.04
+#Apps_release=HRMS 9.20.00.000
+
+configure=true
+verify=true
+decrypt_password=true
+
+template.domain=@webhist.SESSIONCOOKIEDOM
+template.host=@webhist.WEBSERVERNAME
+template.httpport=@webhist.PORTALHTTPPORT
+template.nodename=%LocalNode
+template.searchhost=search.com
+template.searchport=9200
+template.sslport=@webhist.PORTALHTTPSPORT
+template.userid=%UserId
+
+#Group:SEARCH_GROUP
+#Description:Configure, Deploy and Index Search
+
+##### Configurar sistema Peoplesoft para conversar com o Servidor de Pesquisa e atribuir funções#####
+
+plugin..1=PTEM_CONFIG:PTSFConfigureSrchInstance
+
+#Pesquisar Nome Instância
+env.ptsf_search_instance=PTSF_SEARCH
+
+#Provedor de Pesquisa
+env.search_nodes=1
+
+#
+env.node1_search_host=eshom.company.com
+
+#
+env.node1_search_port=9200
+
+#
+env.node1_search_use_ssl=false
+
+#
+env.node1_search_admin_user=esadmin
+
+#
+env.node1_search_admin_password=pLtNdRmbenPlnRJdFov8jw==
+
+#
+env.node1_search_read_user=people
+
+#
+env.node1_search_read_password=NaY3BgsqMLzXWP7ZlCSPwg==
+
+#Nome usuário da chamada de pesquisa
+env.search_call_back_user=SEARCHMANAGER
+
+#Senha do usuário da chamada de pesquisa
+env.search_call_back_password=xND29tF8PLy2AQcXcGrXtA==
+
+#Nome usuário do administrador de pesquisa
+env.ps_search_administrator_user=@userid@
+
+#Nome usuário desenvolvedor pesquisa
+env.ps_search_developer_user=@userid@
+
+#Host de gateway
+env.gateway_host=oradevwebapp02.company.com
+
+#Porta de gateway
+env.gateway_port=8340
+
+#Porta SSL de gateway
+env.gateway_ssl_port=@sslport@
+
+#Indicador determina se configuração é segura (https)/não segura (http); True-> https, false->http
+env.use_ssl_gateway=false
+
+#Nó local padrão
+env.default_local_node=PSFT_HR
+
+#Ativa a pesquisa global e a pesquisa de menu de ALL, LOCAL ou lista separada por vírgula de portais
+env.enable_global_menu_search=ALL
+
+##### Implementar, Desimplementar, Programar geração de índice para DP\categorias de uma lista selecionada#####
+
+#plugin.SES.2=PTEM_CONFIG:PTSFAdministerSearch
+
+#Pesquisar Nome Instância
+env.ptsf_search_instance=PTSF_SEARCH
+
+#Os valores válidos são All, Global e List
+env.ptsf_selection_type=GLOBAL
+
+#Lista separada p/ vírg de nomes de categ pesq a serem incluídos, permite uso de % como operador
+env.ptsf_include_definitions=
+
+#Lista separada p/ vírg de nomes de categ pesq a serem excluídos, permite uso de % como operador
+env.ptsf_exclude_definitions=
+
+#Se verdadeiro, verifica acesso consulta/cons conectada ou obj invál... e interromp caso houver erros
+env.ptsf_check_audit_errors=true
+
+#Lista separada por vírgula de operações de admin. Os valores válidos são DEPLOY, INDEX, UNDEPLOY
+env.ptsf_admin_operations=DEPLOY,INDEX
+
+#Se verdadeiro, as programações são criadas para indexar todos os idiomas
+env.ptsf_index_all_lanaguages=true
+
+#Min máx espera antes relatar status program, 0 p/ aguardar até conc, em branco p/ ignorar relatório.
+env.report_schedule_status_after_minutes=
+
+#Especif o process scheduler no qual executar indexação. Deixe em branco p/ usar programador mestre.
+env.ptsf_schedule_on_server=
+

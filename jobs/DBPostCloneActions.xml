@@ -1,0 +1,141 @@
+<joblist>
+  <job>
+    <context>
+      <options preserveOrder='true'>
+        <option enforcedvalues='true' name='EnvironmentFrom' required='true' valuesUrl='file://${rundeck.basedir}/projects/${job.project}/DynamicOptions/PeoplesoftEnvironments/EnvironmentFrom'>
+          <description>Name of the source environment. Used to delete old dumps.</description>
+          <label>Source environment</label>
+        </option>
+        <option enforcedvalues='true' name='EnvironmentTo' required='true' valuesUrl='file://${rundeck.basedir}/projects/${job.project}/DynamicOptions/PeoplesoftEnvironments/${option.EnvironmentFrom.value}'>
+          <description>Name of the database where the script will run.</description>
+          <label>Where to run</label>
+        </option>
+        <option enforcedvalues='true' name='DBTag' required='true' valuesUrl='file://${rundeck.basedir}/projects/${job.project}/DynamicOptions/PeoplesoftEnvironments/${option.EnvironmentTo.value}_dbserver'>
+          <description>Development database server identification tag</description>
+          <label>Development database server identification tag</label>
+        </option>
+        <option enforcedvalues='true' name='DBVersion' required='true' valuesUrl='file://${rundeck.basedir}/projects/${job.project}/DynamicOptions/PeoplesoftEnvironments/${option.DBTag.value}_${option.EnvironmentTo.value}_dbversion'>
+          <description>DB version</description>
+          <label>DB version</label>
+        </option>
+      </options>
+    </context>
+    <defaultTab>output</defaultTab>
+    <description><![CDATA[Post clone actions.
+
+## PREREQUISITES:
+
+## INSTRUCTIONS:
+
+***********************************************
+**CREATED AT:** 08/12/2020  
+**AUTHOR:**     Renê Mendes  
+**CHANGES:**      
+***********************************************]]></description>
+    <dispatch>
+      <excludePrecedence>true</excludePrecedence>
+      <keepgoing>false</keepgoing>
+      <rankOrder>ascending</rankOrder>
+      <successOnEmptyNodeFilter>false</successOnEmptyNodeFilter>
+      <threadcount>1</threadcount>
+    </dispatch>
+    <executionEnabled>true</executionEnabled>
+    <group>PSClone</group>
+    <id>9d817520-c3d4-4e97-a3ee-567a90c84429</id>
+    <loglevel>INFO</loglevel>
+    <multipleExecutions>true</multipleExecutions>
+    <name>DBPostCloneActions</name>
+    <nodeFilterEditable>false</nodeFilterEditable>
+    <nodefilters>
+      <filter>tags: ${option.DBTag}</filter>
+    </nodefilters>
+    <nodesSelectedByDefault>true</nodesSelectedByDefault>
+    <plugins />
+    <scheduleEnabled>true</scheduleEnabled>
+    <sequence keepgoing='false' strategy='node-first'>
+      <command>
+        <script><![CDATA[#!/bin/bash
+echo "[@job.project@ - @job.name@ - SCRIPT START]"
+echo "Node tag: " @option.DBTag@
+echo "Where to run: " @option.EnvironmentTo@
+echo "DB version: " @option.DBVersion@
+
+export TMP=/tmp
+export TMPDIR=$TMP
+export ORACLE_BASE=/u01/app/oracle
+export ORACLE_HOME=$ORACLE_BASE/product/@option.DBVersion@/db_1
+export PATH=$PATH:$HOME/.local/bin:$HOME/bin
+export PATH=$ORACLE_HOME/bin:$PATH
+export LD_LIBRARY_PATH=$ORACLE_HOME/lib:/lib:/usr/lib
+export CLASSPATH=$ORACLE_HOME/JRE:$ORACLE_HOME/jlib:$ORACLE_HOME/rdbms/jlib
+export ORACLE_SID=@option.EnvironmentTo@
+
+#mkdir /orabackup/bkpixf/@option.EnvironmentTo@
+
+unset $SQLscript
+
+
+if [ @option.EnvironmentFrom@ == "FS91MPRD" ]; then
+
+	echo "FS91MPRD"
+
+    var="@$ORACLE_SID"
+
+	SQLscript="CREATE TABLE SYSADM.PSIBLOGIBINFO 
+   (	GUID VARCHAR2(36) NOT NULL ENABLE, 
+	LOGTYPE VARCHAR2(1) NOT NULL ENABLE, 
+	PUBDATALONG BLOB
+   ) TABLESPACE PSIMAGE2 
+ LOB (PUBDATALONG) STORE AS SECUREFILE (
+  TABLESPACE PSIMAGE2 ) ;
+  
+    UPDATE SYSADM.PSOPRDEFN SET ACCTLOCK = '1' 
+    WHERE ACCTLOCK = '0'  AND OPRID NOT IN ('SEARCHMANAGER','APPSRVSTART','AS_START','CARREIRA','PRCS','PROCSCHEDULER',
+    'PSAPPSERV','PSEM','PTWEBSERVER')  AND OPRID NOT LIKE 'NF%';
+
+    COMMIT; "
+	
+else
+
+	echo "HC92MPRD"
+	
+    var="@$ORACLE_SID"
+
+	SQLscript="
+        UPDATE SYSADM.PSOPRDEFN SET ACCTLOCK = '1' 
+        WHERE ACCTLOCK = '0'  AND OPRID NOT IN ('SEARCHMANAGER','APPSRVSTART','AS_START','CARREIRA','PRCS','PROCSCHEDULER',
+        'PSAPPSERV','PSEM','PTWEBSERVER')  AND OPRID NOT LIKE 'NF%';
+
+        COMMIT;
+        
+        CREATE UNIQUE INDEX SYSADM.PS_GP_GL_DIST_PIN ON SYSADM.PS_GP_GL_DIST_PIN (EMPLID, EMPL_RCD, EFFDT, PIN_CHART1_VAL, PIN_CHART2_VAL, PIN_CHART3_VAL, PIN_CHART4_VAL, PIN_CHART5_VAL, PIN_CHART6_VAL, PIN_CHART7_VAL, PIN_CHART8_VAL, PIN_NUM) TABLESPACE PSINDEX;
+        CREATE INDEX SYSADM.IN02_GP_RSLT_ACUM ON SYSADM.PS_GP_RSLT_ACUM (EMPLID, EMPL_RCD, PIN_NUM) TABLESPACE PSINDEX;
+        CREATE INDEX SYSADM.IN03_GP_RSLT_ACUM ON SYSADM.PS_GP_RSLT_ACUM (EMPLID, CAL_RUN_ID) TABLESPACE PSINDEX;
+        CREATE INDEX SYSADM.IN04_GP_RSLT_ACUM ON SYSADM.PS_GP_RSLT_ACUM (CAL_ID, CAL_RUN_ID, GP_PAYGROUP, EMPLID) TABLESPACE PSINDEX;
+        CREATE INDEX SYSADM.IN05_GP_RSLT_ACUM ON SYSADM.PS_GP_RSLT_ACUM (PIN_NUM, CAL_ID) TABLESPACE PSINDEX;
+        CREATE UNIQUE INDEX SYSADM.PS_GP_RSLT_ACUM ON SYSADM.PS_GP_RSLT_ACUM (EMPLID, CAL_RUN_ID, EMPL_RCD, GP_PAYGROUP, CAL_ID, ORIG_CAL_RUN_ID, RSLT_SEG_NUM, PIN_NUM, EMPL_RCD_ACUM, ACM_FROM_DT, ACM_THRU_DT, SLICE_BGN_DT, SEQ_NUM8) TABLESPACE PSINDEX;
+        "
+fi
+
+#executing script
+sqlplus / as sysdba << EOF
+$SQLscript
+EXIT;
+EOF
+
+
+echo "[@job.project@ - @job.name@ - SCRIPT END]"]]></script>
+        <scriptargs />
+      </command>
+      <pluginConfig>
+        <LogFilter type='mask-passwords'>
+          <config>
+            <color>magenta</color>
+            <replacement>[SECURE]</replacement>
+          </config>
+        </LogFilter>
+      </pluginConfig>
+    </sequence>
+    <uuid>9d817520-c3d4-4e97-a3ee-567a90c84429</uuid>
+  </job>
+</joblist>

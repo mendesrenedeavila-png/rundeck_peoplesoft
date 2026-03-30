@@ -1,0 +1,71 @@
+<joblist>
+  <job>
+    <context>
+      <options preserveOrder='true'>
+        <option enforcedvalues='true' name='EnvironmentFrom' required='true' valuesUrl='file://${rundeck.basedir}/projects/${job.project}/DynamicOptions/PeoplesoftEnvironments/EnvironmentFrom'>
+          <description>Source environment name</description>
+          <label>Source environment</label>
+        </option>
+        <option enforcedvalues='true' name='EnvironmentTo' required='true' valuesUrl='file://${rundeck.basedir}/projects/${job.project}/DynamicOptions/PeoplesoftEnvironments/${option.EnvironmentFrom.value}'>
+          <description>Name of the destination environment. Used to identify the folder from which the files will be deleted.</description>
+          <label>Name of the destination environment. Used to identify the folder from which the files will be deleted.</label>
+        </option>
+        <option enforcedvalues='true' name='DBAppServer' required='true' valuesUrl='file://${rundeck.basedir}/projects/${job.project}/DynamicOptions/PeoplesoftEnvironments/${option.EnvironmentTo.value}_appserver'>
+          <description>Application Server</description>
+          <label>Application Server</label>
+        </option>
+        <option enforcedvalues='true' name='siteName' required='true' valuesUrl='file://${rundeck.basedir}/projects/${job.project}/DynamicOptions/PeoplesoftEnvironments/${option.EnvironmentTo.value}_${option.name}'>
+          <description>Site name</description>
+          <label>Site name</label>
+        </option>
+      </options>
+    </context>
+    <defaultTab>output</defaultTab>
+    <description><![CDATA[Copy ACM template files to APP/WEB server.
+
+## PREREQUISITES:
+
+## INSTRUCTIONS:
+
+***********************************************
+**CREATED AT:** 24/05/2019  
+**AUTHOR:**     Renê Mendes  
+**CHANGES:**      
+***********************************************]]></description>
+    <executionEnabled>true</executionEnabled>
+    <group>PSClone</group>
+    <id>e300d7f4-62b4-43cc-a4aa-a5a73a4c5a4f</id>
+    <loglevel>INFO</loglevel>
+    <multipleExecutions>true</multipleExecutions>
+    <name>DBCopyACMTemplateToServer</name>
+    <nodeFilterEditable>false</nodeFilterEditable>
+    <plugins />
+    <scheduleEnabled>true</scheduleEnabled>
+    <sequence keepgoing='false' strategy='node-first'>
+      <command>
+        <script><![CDATA[#!/bin/bash
+echo "[@job.name@ - SCRIPT START]"
+echo "APP server: " @option.DBAppServer@
+echo "Site name: " @option.siteName@
+
+SERVER="$(echo @option.DBAppServer@ | tr '[A-Z]' '[a-z]')"
+FILENAME="/u01/app/rundeck_files/projects/@job.project@/jobs/@job.name@/*@option.EnvironmentTo@.txt"
+FILEPATH="$SERVER:/APP/psft/@option.siteName@/utility/"
+
+scp $FILENAME psoft@$FILEPATH
+
+echo "[@job.name@ - SCRIPT END]"]]></script>
+        <scriptargs />
+      </command>
+      <pluginConfig>
+        <LogFilter type='mask-passwords'>
+          <config>
+            <color>magenta</color>
+            <replacement>[SECURE]</replacement>
+          </config>
+        </LogFilter>
+      </pluginConfig>
+    </sequence>
+    <uuid>e300d7f4-62b4-43cc-a4aa-a5a73a4c5a4f</uuid>
+  </job>
+</joblist>

@@ -1,0 +1,114 @@
+<joblist>
+  <job>
+    <context>
+      <options preserveOrder='true'>
+        <option enforcedvalues='true' name='EnvironmentFrom' required='true' valuesUrl='file://${rundeck.basedir}/projects/${job.project}/DynamicOptions/PeoplesoftEnvironments/EnvironmentFrom'>
+          <description>Name of the source environment. Used to delete old dumps.</description>
+          <label>Name of the source environment. Used to delete old dumps.</label>
+        </option>
+        <option enforcedvalues='true' name='EnvironmentTo' required='true' valuesUrl='file://${rundeck.basedir}/projects/${job.project}/DynamicOptions/PeoplesoftEnvironments/${option.EnvironmentFrom.value}'>
+          <description>Name of the database where the script will run.</description>
+          <label>Where to run</label>
+        </option>
+        <option enforcedvalues='true' name='DBTag' required='true' valuesUrl='file://${rundeck.basedir}/projects/${job.project}/DynamicOptions/PeoplesoftEnvironments/${option.EnvironmentTo.value}_dbserver'>
+          <description>Development database server identification tag</description>
+          <label>Development database server identification tag</label>
+        </option>
+        <option enforcedvalues='true' name='DBVersion' required='true' valuesUrl='file://${rundeck.basedir}/projects/${job.project}/DynamicOptions/PeoplesoftEnvironments/${option.DBTag.value}_${option.EnvironmentTo.value}_dbversion'>
+          <description>DB version</description>
+          <label>DB version</label>
+        </option>
+      </options>
+    </context>
+    <defaultTab>output</defaultTab>
+    <description><![CDATA[Creates Peoplesoft schemas: PS, PEOPLE and SYSADM.
+
+## PREREQUISITES:
+* DBCopySQLPreCloneToServer
+
+## INSTRUCTIONS:
+* It is necessary to copy the SQL script to Rundeck server before run this job.
+* SQL files be stored in folder `/u01/app/rundeck_files/projects/Peoplesoft/jobs/DBCopySQLPreCloneToServer/`
+* It is necessary to run job DBCopySQLPreCloneToServer before run this job.
+
+***********************************************
+**CREATED AT:** 21/02/2019  
+**AUTHOR:**     Renê Mendes  
+**CHANGES:**      
+* 16/10/2019 - Revisado para o novo RAC
+***********************************************]]></description>
+    <dispatch>
+      <excludePrecedence>true</excludePrecedence>
+      <keepgoing>false</keepgoing>
+      <rankOrder>ascending</rankOrder>
+      <successOnEmptyNodeFilter>false</successOnEmptyNodeFilter>
+      <threadcount>1</threadcount>
+    </dispatch>
+    <executionEnabled>true</executionEnabled>
+    <group>PSClone</group>
+    <id>8eed1a5e-77d1-481c-b7ca-cbe0e6c2c632</id>
+    <loglevel>INFO</loglevel>
+    <multipleExecutions>true</multipleExecutions>
+    <name>DBCreatePSSchemas</name>
+    <nodeFilterEditable>false</nodeFilterEditable>
+    <nodefilters>
+      <filter>tags: ${option.DBTag}</filter>
+    </nodefilters>
+    <nodesSelectedByDefault>true</nodesSelectedByDefault>
+    <plugins />
+    <scheduleEnabled>true</scheduleEnabled>
+    <sequence keepgoing='false' strategy='node-first'>
+      <command>
+        <script><![CDATA[#!/bin/bash
+echo "[DBCreatePSSchemas - SCRIPT START]"
+echo "Node tag: " @option.DBTag@
+echo "Where to run: " @option.EnvironmentTo@
+echo "DB version: " @option.DBVersion@
+
+export TMP=/tmp
+export TMPDIR=$TMP
+export ORACLE_BASE=/u01/app/oracle
+export ORACLE_HOME=$ORACLE_BASE/product/@option.DBVersion@/db_1
+export PATH=$PATH:$HOME/.local/bin:$HOME/bin
+export PATH=$ORACLE_HOME/bin:$PATH
+export LD_LIBRARY_PATH=$ORACLE_HOME/lib:/lib:/usr/lib
+export CLASSPATH=$ORACLE_HOME/JRE:$ORACLE_HOME/jlib:$ORACLE_HOME/rdbms/jlib
+export ORACLE_SID=@option.EnvironmentTo@
+
+#mkdir /orabackup/bkpixf/@option.EnvironmentTo@
+
+a="@"
+b="@option.EnvironmentTo@.sql"
+a="$a$b"
+
+sqlplus / as sysdba << EOF
+$a
+EXIT;
+EOF
+
+#### PSCBO ############
+
+cd ~/scripts
+
+sqlplus / as sysdba << EOF
+@pscbo_stats.sql
+EXIT;
+EOF
+
+
+
+echo "[DBCreatePSSchemas - SCRIPT END]"]]></script>
+        <scriptargs />
+      </command>
+      <pluginConfig>
+        <LogFilter type='mask-passwords'>
+          <config>
+            <color>magenta</color>
+            <replacement>[SECURE]</replacement>
+          </config>
+        </LogFilter>
+      </pluginConfig>
+    </sequence>
+    <uuid>8eed1a5e-77d1-481c-b7ca-cbe0e6c2c632</uuid>
+  </job>
+</joblist>

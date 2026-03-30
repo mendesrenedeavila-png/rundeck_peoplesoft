@@ -1,0 +1,192 @@
+<joblist>
+  <job>
+    <context>
+      <options preserveOrder='true'>
+        <option enforcedvalues='true' name='EnvironmentFrom' required='true' value='HC91MPRD' valuesUrl='file://${rundeck.basedir}/projects/${job.project}/DynamicOptions/PeoplesoftEnvironments/EnvironmentFrom'>
+          <description>Source database environment</description>
+          <label>Source database environment</label>
+        </option>
+        <option enforcedvalues='true' name='EnvironmentTo' required='true' value='HC92PPRD' valuesUrl='file://${rundeck.basedir}/projects/${job.project}/DynamicOptions/PeoplesoftEnvironments/${option.EnvironmentFrom.value}'>
+          <description>Name of the database where the script will run.</description>
+          <label>Where to run</label>
+        </option>
+        <option enforcedvalues='true' name='prodHttpAddress' required='true' valuesUrl='file://${rundeck.basedir}/projects/${job.project}/DynamicOptions/PeoplesoftEnvironments/${option.EnvironmentFrom.value}_${option.name}'>
+          <description>Production HTTP address</description>
+          <label>Production HTTP address</label>
+        </option>
+        <option enforcedvalues='true' name='DBAppServer' required='true' valuesUrl='file://${rundeck.basedir}/projects/${job.project}/DynamicOptions/PeoplesoftEnvironments/${option.EnvironmentTo.value}_appserver'>
+          <description>Application Server</description>
+          <label>Application Server</label>
+        </option>
+        <option enforcedvalues='true' name='DBClientVersion' required='true' valuesUrl='file://${rundeck.basedir}/projects/${job.project}/DynamicOptions/PeoplesoftEnvironments/${option.DBAppServer.value}_dbclientversion'>
+          <description>Database client version</description>
+          <label>Database client version</label>
+        </option>
+        <option enforcedvalues='true' name='devHttpAddress' required='true' valuesUrl='file://${rundeck.basedir}/projects/${job.project}/DynamicOptions/PeoplesoftEnvironments/${option.EnvironmentTo.value}_${option.name}'>
+          <description>Development HTTP address</description>
+          <label>Development HTTP address</label>
+        </option>
+        <option name='devHttpPort' required='true' valuesUrl='file://${rundeck.basedir}/projects/${job.project}/DynamicOptions/PeoplesoftEnvironments/${option.EnvironmentTo.value}_${option.name}'>
+          <description>Development HTTP port</description>
+          <label>Development HTTP port</label>
+        </option>
+        <option name='devJSLPort' required='true' valuesUrl='file://${rundeck.basedir}/projects/${job.project}/DynamicOptions/PeoplesoftEnvironments/${option.EnvironmentTo.value}_${option.name}'>
+          <description>Development JSL port</description>
+          <label>Development JSL port</label>
+        </option>
+        <option name='siteName' required='true' valuesUrl='file://${rundeck.basedir}/projects/${job.project}/DynamicOptions/PeoplesoftEnvironments/${option.EnvironmentTo.value}_${option.name}'>
+          <description>Site name</description>
+          <label>Site name</label>
+        </option>
+        <option enforcedvalues='true' name='tuxedoPath' required='true' valuesUrl='file://${rundeck.basedir}/projects/${job.project}/DynamicOptions/PeoplesoftEnvironments/${option.EnvironmentTo.value}_${option.name}'>
+          <description>Path to Tuxedo</description>
+          <label>Tuxedo path</label>
+        </option>
+        <option name='DBImportAccountPass' required='true' secure='true' storagePath='keys/projects/Peoplesoft/DB/DTI1145159.password' valueExposed='true'>
+          <description>Account password</description>
+          <hidden>true</hidden>
+          <label>Account password</label>
+        </option>
+        <option name='AppHC91MPRDPSEMPassword' required='true' secure='true' storagePath='keys/projects/Peoplesoft/APP/HC91MPRD_PSEM' valueExposed='true'>
+          <description>HCM PSEM Password</description>
+          <hidden>true</hidden>
+          <label>HCM PSEM Password</label>
+        </option>
+        <option name='FS91MPRDPSEMPassword' required='true' secure='true' storagePath='keys/projects/Peoplesoft/APP/FS91MPRDPSEMPassword' valueExposed='true'>
+          <description>FSCM PSEM Password</description>
+          <hidden>true</hidden>
+          <label>FSCM PSEM Password</label>
+        </option>
+      </options>
+    </context>
+    <defaultTab>output</defaultTab>
+    <description><![CDATA[Stop Peoplesoft environment.
+
+## PREREQUISITES:
+
+## INSTRUCTIONS:
+* This script stop Peoplesoft environment
+
+***********************************************
+**CREATED AT:** 21/01/2020  
+**AUTHOR:**     Renê Mendes  
+**CHANGES:**    
+***********************************************]]></description>
+    <dispatch>
+      <excludePrecedence>true</excludePrecedence>
+      <keepgoing>false</keepgoing>
+      <rankOrder>ascending</rankOrder>
+      <successOnEmptyNodeFilter>false</successOnEmptyNodeFilter>
+      <threadcount>1</threadcount>
+    </dispatch>
+    <executionEnabled>true</executionEnabled>
+    <group>PSClone</group>
+    <id>12f7cacc-9078-41f2-835a-92ae85f5ba06</id>
+    <loglevel>INFO</loglevel>
+    <multipleExecutions>true</multipleExecutions>
+    <name>PSStopEnvironment</name>
+    <nodeFilterEditable>false</nodeFilterEditable>
+    <nodefilters>
+      <filter>name: ${option.DBAppServer}</filter>
+    </nodefilters>
+    <nodesSelectedByDefault>true</nodesSelectedByDefault>
+    <plugins />
+    <scheduleEnabled>true</scheduleEnabled>
+    <sequence keepgoing='true' strategy='node-first'>
+      <command>
+        <script><![CDATA[#!/bin/bash
+echo "[@job.project@ - @job.name@ - SCRIPT START]"
+
+echo "EnvironmentFrom: "	@option.EnvironmentFrom@
+echo "EnvironmentTo: "      @option.EnvironmentTo@
+echo "prodHttpAddress: "    @option.prodHttpAddress@
+echo "DBAppServer: "        @option.DBAppServer@
+echo "DBClientVersion: "    @option.DBClientVersion@
+echo "devHttpAddress: "     @option.devHttpAddress@
+echo "devHttpPort: "        @option.devHttpPort@
+echo "devJSLPort: "         @option.devJSLPort@
+echo "siteName: "           @option.siteName@
+echo "tuxedoPath: "      @option.tuxedoPath@
+
+# setting ORACLE DATABASE environment variables
+export TMP=/tmp
+export TMPDIR=$TMP
+export ORACLE_BASE=/APP/oracle
+export ORACLE_HOME=$ORACLE_BASE/product/@option.DBClientVersion@/client_1
+export PATH=$PATH:$HOME/.local/bin:$HOME/bin
+export PATH=$ORACLE_HOME/bin:$PATH
+export ORACLE_SID=@option.EnvironmentTo@
+
+# setting PEOPLESOFT environment variables
+export SITENAME="$(echo $ORACLE_SID | tr '[A-Z]' '[a-z]')"
+. /APP/psft/$SITENAME/psconfig.sh
+
+# get the server name
+export SERVERNAME=@option.DBAppServer@
+export SERVERNAME="$(echo $SERVERNAME | tr '[A-Z]' '[a-z]')"
+echo $SERVERNAME
+
+export PATH=$PATH:$PS_HOME/appserv
+export DOMINIO=$ORACLE_SID
+export PIA_DOMINIO=pia-$SITENAME
+export TUXCONFIG=/APP/psft/$SITENAME/appserv/$ORACLE_SID
+export TUXDIR=@option.tuxedoPath@
+export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$TUXDIR/lib
+export PATH=$PATH:$TUXDIR/bin
+
+
+# E-COB: COBOL Compile Error "cob: command not found" when Running "pscbl.mak" (Doc ID 1383914.1)
+# E-COB: ld.so.1: PSRUN: fatal: libcobrts64.so.2: open failed: No such file or directory (Doc ID 660015.1)
+export COBDIR=/APP/cobol/sx51_wp15
+export PATH=$COBDIR/bin:$PATH
+export COBPATH=/APP/psft/$SITENAME/cblbin
+export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$COBDIR/lib
+
+export SOURCE_SITENAME="$(echo @option.EnvironmentFrom@ | tr '[A-Z]' '[a-z]')"
+
+#env
+
+pwd
+cd $PS_HOME
+pwd
+
+echo "########################################"
+echo "Stopping APP, PRCS e WEB"
+
+echo " Stopping APP Server ...."
+psadmin -c shutdown -d $DOMINIO
+
+var="psadmin -c cleanipc -d $DOMINIO"
+echo $var
+eval $var
+
+echo " Cleaning cache ...."
+rm -rf $PS_HOME/appserv/$DOMINIO/CACHE/*
+
+echo " Stopping PRCS Server ...."
+psadmin -p stop -d $DOMINIO
+
+echo " Stopping WEB server...."
+cd $PS_HOME/webserv/$PIA_DOMINIO/bin
+./stopPIA.sh
+
+echo " Cleaning WEB server cache...."
+rm -rf $PS_HOME/webserv/$PIA_DOMINIO/applications/peoplesoft/PORTAL.war/$SITENAME/cache/*
+
+wait $!
+
+echo "[@job.project@ - @job.name@ - SCRIPT END]"]]></script>
+        <scriptargs />
+      </command>
+      <pluginConfig>
+        <LogFilter type='mask-passwords'>
+          <config>
+            <color>magenta</color>
+            <replacement>[SECURE]</replacement>
+          </config>
+        </LogFilter>
+      </pluginConfig>
+    </sequence>
+    <uuid>12f7cacc-9078-41f2-835a-92ae85f5ba06</uuid>
+  </job>
+</joblist>

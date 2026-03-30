@@ -1,0 +1,12 @@
+[
+  {"name":"HC92PPRD", "value":"HC92PPRD", "selected": true},
+  {"name":"HC92MDES", "value":"HC92MDES"},
+  {"name":"HC92MPL1", "value":"HC92MPL1"},
+  {"name":"HC92MTST", "value":"HC92MTST"},
+  {"name":"HC92MHM1", "value":"HC92MHM1"},
+  {"name":"HC92MHM2", "value":"HC92MHM2"},
+  {"name":"HC92MHOM", "value":"HC92MHOM"},
+  {"name":"HC92ESOC", "value":"HC92ESOC"},
+  {"name":"HC92PT59", "value":"HC92PT59"},
+  {"name":"HC92MPRD", "value":"HC92MPRD"}
+]

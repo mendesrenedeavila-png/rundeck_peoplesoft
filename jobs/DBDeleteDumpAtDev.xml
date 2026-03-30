@@ -1,0 +1,86 @@
+<joblist>
+  <job>
+    <context>
+      <options preserveOrder='true'>
+        <option enforcedvalues='true' name='EnvironmentFrom' required='true' valuesUrl='file://${rundeck.basedir}/projects/${job.project}/DynamicOptions/PeoplesoftEnvironments/EnvironmentFrom'>
+          <description>Name of the source environment. Used to delete old dumps.</description>
+          <label>Source environment</label>
+        </option>
+        <option enforcedvalues='true' name='EnvironmentTo' required='true' valuesUrl='file://${rundeck.basedir}/projects/${job.project}/DynamicOptions/PeoplesoftEnvironments/${option.EnvironmentFrom.value}'>
+          <description>Name of the destination environment. Used to identify the folder from which the files will be deleted.</description>
+          <label>Name of the destination environment. Used to identify the folder from which the files will be deleted.</label>
+        </option>
+        <option enforcedvalues='true' name='DBTag' required='true' valuesUrl='file://${rundeck.basedir}/projects/${job.project}/DynamicOptions/PeoplesoftEnvironments/${option.EnvironmentTo.value}_dbserver'>
+          <description>Development database server identification tag</description>
+          <label>Development database server identification tag</label>
+        </option>
+        <option enforcedvalues='true' name='DBCopyOption' required='true' value='Y' values='N,Y' valuesListDelimiter=','>
+          <description>Copy database or not.</description>
+          <label>Copy database or not</label>
+        </option>
+      </options>
+    </context>
+    <defaultTab>nodes</defaultTab>
+    <description><![CDATA[Delete old dump files on development database server.
+Runs after clone scripts.
+
+## PREREQUISITES:
+
+## INSTRUCTIONS:
+
+***********************************************
+**CREATED AT:** 20/02/2019  
+**AUTHOR:**     Renê Mendes  
+**CHANGES:**    15/10/2019 - Revisado para o novo RAC
+                23/01/2020 - Desconsiderar o IF. Sempre apagar os arquivos.
+***********************************************]]></description>
+    <dispatch>
+      <excludePrecedence>true</excludePrecedence>
+      <keepgoing>false</keepgoing>
+      <rankOrder>ascending</rankOrder>
+      <successOnEmptyNodeFilter>false</successOnEmptyNodeFilter>
+      <threadcount>1</threadcount>
+    </dispatch>
+    <executionEnabled>true</executionEnabled>
+    <group>PSClone</group>
+    <id>e37ae4fe-053c-4e76-9870-9f7e9d46c01e</id>
+    <loglevel>INFO</loglevel>
+    <multipleExecutions>true</multipleExecutions>
+    <name>DBDeleteDumpAtDev</name>
+    <nodeFilterEditable>false</nodeFilterEditable>
+    <nodefilters>
+      <filter>tags: ${option.DBTag}</filter>
+    </nodefilters>
+    <nodesSelectedByDefault>true</nodesSelectedByDefault>
+    <plugins />
+    <scheduleEnabled>true</scheduleEnabled>
+    <sequence keepgoing='false' strategy='node-first'>
+      <command>
+        <script><![CDATA[. ~/.bashrc
+echo "[DBDeleteDumpAtDev - SCRIPT INICIO]"
+echo "Tag do servidor: " @option.DBTag@
+echo "Name of the destination environment. Used to identify the folder from which the files will be deleted.: " @option.EnvironmentTo@
+echo "Source environment: " @option.EnvironmentFrom@
+
+#If DBCopyOption=Y, files should by deleted before
+#if [ @option.DBCopyOption@ == "Y" ]; then
+
+	echo "Deleting files."
+
+    cd /orabackup/bkpixf/@option.EnvironmentTo@
+    #pwd
+    rm -f *@option.EnvironmentFrom@*
+
+#else
+
+#	echo "Do not delete files."
+
+#fi
+
+echo "[DBDeleteDumpAtDev - SCRIPT TERMINO]"]]></script>
+        <scriptargs />
+      </command>
+    </sequence>
+    <uuid>e37ae4fe-053c-4e76-9870-9f7e9d46c01e</uuid>
+  </job>
+</joblist>

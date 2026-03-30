@@ -1,0 +1,63 @@
+<joblist>
+  <job>
+    <context>
+      <options preserveOrder='true'>
+        <option enforcedvalues='true' name='EnvironmentFrom' required='true' valuesUrl='file://${rundeck.basedir}/projects/${job.project}/DynamicOptions/PeoplesoftEnvironments/EnvironmentFrom'>
+          <description>Name of the source environment.</description>
+          <label>Source environment</label>
+        </option>
+        <option enforcedvalues='true' name='EnvironmentTo' required='true' valuesUrl='file://${rundeck.basedir}/projects/${job.project}/DynamicOptions/PeoplesoftEnvironments/${option.EnvironmentFrom.value}'>
+          <description>Database where scripts will be ran.</description>
+          <label>Database where scripts will be ran.</label>
+        </option>
+        <option enforcedvalues='true' name='DBTag' required='true' valuesUrl='file://${rundeck.basedir}/projects/${job.project}/DynamicOptions/PeoplesoftEnvironments/${option.EnvironmentTo.value}_dbserver'>
+          <description>Development database server identification tag</description>
+          <label>Development database server identification tag</label>
+        </option>
+        <option enforcedvalues='true' name='DBDevelopmentServerName' required='true' valuesUrl='file://${rundeck.basedir}/projects/${job.project}/DynamicOptions/PeoplesoftEnvironments/${option.DBTag.value}'>
+          <description>Development database server name</description>
+          <label>Development database server name</label>
+        </option>
+        <option enforcedvalues='true' name='AfterCloneSQLFileName' required='true' valuesUrl='file://${rundeck.basedir}/projects/${job.project}/DynamicOptions/PeoplesoftEnvironments/${option.EnvironmentTo.value}_${option.name}'>
+          <label>After clone SQL file name</label>
+        </option>
+      </options>
+    </context>
+    <defaultTab>output</defaultTab>
+    <description><![CDATA[Copy after clone scripts to DEV/HOM DB server.
+
+## PREREQUISITES:
+
+## INSTRUCTIONS:
+
+***********************************************
+**CREATED AT:** 25/02/2019  
+**AUTHOR:**     Renê Mendes  
+**CHANGES:**    
+* 16/10/2019 - Revisto para o novo RAC
+***********************************************]]></description>
+    <executionEnabled>true</executionEnabled>
+    <group>PSClone</group>
+    <id>a2dd399b-692d-4110-90c7-69855e4a5e31</id>
+    <loglevel>INFO</loglevel>
+    <multipleExecutions>true</multipleExecutions>
+    <name>DBCopySQLAfterCloneToServer</name>
+    <nodeFilterEditable>false</nodeFilterEditable>
+    <plugins />
+    <scheduleEnabled>true</scheduleEnabled>
+    <sequence keepgoing='false' strategy='node-first'>
+      <command>
+        <exec>scp /u01/app/rundeck_files/projects/${job.project}/jobs/${job.name}/${option.AfterCloneSQLFileName}  oracle@${option.DBDevelopmentServerName}:/home/oracle/PEOPLESOFT.sql</exec>
+      </command>
+      <pluginConfig>
+        <LogFilter type='mask-passwords'>
+          <config>
+            <color>magenta</color>
+            <replacement>[SECURE]</replacement>
+          </config>
+        </LogFilter>
+      </pluginConfig>
+    </sequence>
+    <uuid>a2dd399b-692d-4110-90c7-69855e4a5e31</uuid>
+  </job>
+</joblist>
